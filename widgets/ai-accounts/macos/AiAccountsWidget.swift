@@ -44,7 +44,7 @@ struct AiAccountsAccountQuery: EntityQuery {
     @IntentParameterDependency<AiAccountsConfigIntent>(\.$provider) var config
 
     func suggestedEntities() async throws -> [AiAccountsAccountEntity] {
-        let providerID = config?.provider?.id
+        let providerID = config?.provider.id
         return reader.load().allAccounts
             .filter { providerID == nil || $0.providerID == providerID }
             .map { AiAccountsAccountEntity(id: $0.id, label: $0.label, provider: $0.providerID) }
