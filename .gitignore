@@ -5,6 +5,7 @@ DerivedData/
 .build/
 *.xcworkspace/xcuserdata/
 Info.plist.bak
+apps/macos/*/Info.plist
 .env
 *.mobileprovision
 *.p12

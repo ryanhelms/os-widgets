@@ -107,8 +107,8 @@ public extension Snapshot {
         case .small:
             let pick = accounts.first(where: \.isActive) ?? accounts.first
             return pick.map { [$0] } ?? []
-        case .medium: return Array(accounts.prefix(3))
-        case .large: return Array(accounts.prefix(6))
+        case .medium: return Array(accounts.prefix(2))
+        case .large: return Array(accounts.prefix(4))
         }
     }
 

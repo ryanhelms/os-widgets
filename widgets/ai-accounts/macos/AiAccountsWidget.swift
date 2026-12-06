@@ -33,15 +33,21 @@ struct AiAccountsAccountEntity: AppEntity {
     static var defaultQuery = AiAccountsAccountQuery()
     var id: String
     var label: String
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(label)") }
+    var provider: String
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(label)", subtitle: "\(provider)") }
 }
 
 struct AiAccountsAccountQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [AiAccountsAccountEntity] {
         try await suggestedEntities().filter { identifiers.contains($0.id) }
     }
+    @IntentParameterDependency<AiAccountsConfigIntent>(\.$provider) var config
+
     func suggestedEntities() async throws -> [AiAccountsAccountEntity] {
-        reader.load().allAccounts.map { AiAccountsAccountEntity(id: $0.id, label: $0.label) }
+        let providerID = config?.provider?.id
+        return reader.load().allAccounts
+            .filter { providerID == nil || $0.providerID == providerID }
+            .map { AiAccountsAccountEntity(id: $0.id, label: $0.label, provider: $0.providerID) }
     }
 }
 
@@ -72,6 +78,7 @@ struct AiAccountsConfigIntent: WidgetConfigurationIntent {
 /// Tapping an account makes it the active one. Slice 1: stub that forwards to the command channel.
 struct AiAccountsSwitchIntent: AppIntent {
     static var title: LocalizedStringResource = "Switch Account"
+    static var isDiscoverable: Bool = false // internal widget action, hide from Shortcuts
     @Parameter(title: "Account ID") var accountID: String
 
     init() {}
@@ -96,7 +103,8 @@ struct AiAccountsProvider: AppIntentTimelineProvider {
         AiAccountsEntry(date: .now, snapshot: MockSnapshotReader.sample(), config: DisplayConfig())
     }
     func snapshot(for configuration: AiAccountsConfigIntent, in context: Context) async -> AiAccountsEntry {
-        AiAccountsEntry(date: .now, snapshot: reader.load(), config: configuration.displayConfig)
+        AiAccountsEntry(date: .now, snapshot: context.isPreview ? MockSnapshotReader.sample() : reader.load(),
+                        config: configuration.displayConfig)
     }
     func timeline(for configuration: AiAccountsConfigIntent, in context: Context) async -> Timeline<AiAccountsEntry> {
         let entry = AiAccountsEntry(date: .now, snapshot: reader.load(), config: configuration.displayConfig)
@@ -121,7 +129,10 @@ struct AiAccountsView: View {
 
     var body: some View {
         AccountsWidgetContent(snapshot: entry.snapshot, config: entry.config, size: size) { account, content in
-            AnyView(Button(intent: AiAccountsSwitchIntent(accountID: account.id)) { content }.buttonStyle(.plain))
+            AnyView(Button(intent: AiAccountsSwitchIntent(accountID: account.id)) { content }
+                .buttonStyle(.plain)
+                .accessibilityLabel(account.isActive ? "\(account.label), active" : "Switch to \(account.label)")
+                .accessibilityAddTraits(account.isActive ? .isSelected : []))
         }
         .containerBackground(.background, for: .widget)
     }
@@ -140,7 +151,19 @@ struct AiAccountsWidget: Widget {
     }
 }
 
-#Preview(as: .systemMedium) {
+#Preview("Small", as: .systemSmall) {
+    AiAccountsWidget()
+} timeline: {
+    AiAccountsEntry(date: .now, snapshot: MockSnapshotReader.sample(), config: DisplayConfig(providerID: "anthropic"))
+}
+
+#Preview("Medium", as: .systemMedium) {
+    AiAccountsWidget()
+} timeline: {
+    AiAccountsEntry(date: .now, snapshot: MockSnapshotReader.sample(), config: DisplayConfig())
+}
+
+#Preview("Large", as: .systemLarge) {
     AiAccountsWidget()
 } timeline: {
     AiAccountsEntry(date: .now, snapshot: MockSnapshotReader.sample(), config: DisplayConfig())

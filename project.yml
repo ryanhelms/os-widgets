@@ -16,14 +16,22 @@ targets:
     type: application
     platform: macOS
     sources: [apps/macos/Host]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.ryanhelms.oswidgets.OSWidgets }
     info:
       path: apps/macos/Host/Info.plist
-      properties: { LSUIElement: true }   # menu-bar app, no Dock icon
+      properties:
+        LSUIElement: true   # menu-bar app, no Dock icon
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ryanhelms.oswidgets
+            CFBundleURLSchemes: [oswidgets]
     dependencies:
       - target: OSWidgetsExtension
   OSWidgetsExtension:
     type: app-extension
     platform: macOS
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.ryanhelms.oswidgets.OSWidgets.Extension }
     sources:
       - apps/macos/Extension
       - path: widgets

@@ -7,9 +7,9 @@ final class SnapshotTests: XCTestCase {
         let v = s.visibleAccounts(for: DisplayConfig(providerID: "anthropic"), size: .small)
         XCTAssertEqual(v.map(\.id), ["a1"])
     }
-    func testMediumCapsAtThreeAndFiltersAccounts() {
+    func testMediumCapsAtTwoAndFiltersAccounts() {
         let s = MockSnapshotReader.sample()
-        XCTAssertEqual(s.visibleAccounts(for: DisplayConfig(), size: .medium).count, 3)
+        XCTAssertEqual(s.visibleAccounts(for: DisplayConfig(), size: .medium).count, 2)
         XCTAssertEqual(s.visibleAccounts(for: DisplayConfig(accountIDs: ["o1"]), size: .large).map(\.id), ["o1"])
     }
     func testSnapshotRoundTripsAndHasNoTokens() throws {

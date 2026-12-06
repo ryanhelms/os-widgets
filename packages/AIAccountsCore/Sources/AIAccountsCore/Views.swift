@@ -10,7 +10,10 @@ public extension Color {
 }
 
 public enum DeepLink {
-    public static func addAccount(providerID: String) -> URL { URL(string: "oswidgets://ai-accounts/provider/\(providerID)/add")! }
+    public static func addAccount(providerID: String) -> URL? {
+        guard let id = providerID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
+        return URL(string: "oswidgets://ai-accounts/provider/\(id)/add")
+    }
 }
 
 /// Lets the widget target wrap an account in an interactive control (AppIntent button)
@@ -45,12 +48,12 @@ public struct UsageRing: View {
             Circle().trim(from: 0, to: fraction ?? 0)
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Text(fraction.map { "\(Int(($0 * 100).rounded()))%" } ?? "—")
+            Text(fraction.map { "\(Int((min(max($0, 0), 1) * 100).rounded()))%" } ?? "—")
                 .font(.system(.title3, design: .rounded).weight(.semibold)).minimumScaleFactor(0.6)
         }
         .accessibilityElement()
         .accessibilityLabel("Usage")
-        .accessibilityValue(fraction.map { "\(Int(($0 * 100).rounded())) percent" } ?? "unknown")
+        .accessibilityValue(fraction.map { "\(Int((min(max($0, 0), 1) * 100).rounded())) percent" } ?? "unknown")
     }
 }
 
@@ -98,12 +101,13 @@ struct AccountDetails: View {
                 }
             }
             Group {
-                if config.metrics.contains(.reset), let r = u.resetAt { Text("Resets \(r, style: .relative)") }
+                if config.metrics.contains(.reset), let r = u.resetAt { if r > .now { Text("Resets in \(r, style: .relative)") } else { Text("Reset") } }
                 if config.metrics.contains(.spend), let s = u.spendUSD {
-                    Text(u.budgetUSD.map { "$\(Int(s)) / $\(Int($0))" } ?? "$\(Int(s))")
+                    let spend = s.formatted(.currency(code: "USD"))
+                    Text(u.budgetUSD.map { "\(spend) / \($0.formatted(.currency(code: "USD").precision(.fractionLength(0))))" } ?? spend)
                 }
                 if config.metrics.contains(.tokens), let t = u.tokens { Text("\(t.formatted(.number.notation(.compactName))) tokens") }
-                if config.metrics.contains(.requests), let n = u.requests { Text("\(n) requests") }
+                if config.metrics.contains(.requests), let n = u.requests { Text("\(n.formatted()) requests") }
                 if config.metrics.contains(.health) { HealthTag(health: account.health) }
             }.font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
@@ -138,13 +142,14 @@ public struct AccountsWidgetContent: View {
     private func providerHeader(_ providerID: String) -> some View {
         Group {
             if let brand = snapshot.brand(for: providerID) {
-                Link(destination: DeepLink.addAccount(providerID: providerID)) {
-                    HStack(spacing: 6) {
-                        ProviderBadge(brand: brand, size: 18)
-                        Text(brand.displayName).font(.caption.weight(.bold))
-                        Image(systemName: "plus.circle").font(.caption).foregroundStyle(.secondary)
-                    }
+                let label = HStack(spacing: 6) {
+                    ProviderBadge(brand: brand, size: 18)
+                    Text(brand.displayName).font(.caption.weight(.bold))
+                    Image(systemName: "plus.circle").font(.caption).foregroundStyle(.secondary)
                 }
+                if let url = DeepLink.addAccount(providerID: providerID) {
+                    Link(destination: url) { label }.accessibilityLabel("Add \(brand.displayName) account")
+                } else { label }
             }
         }
     }
