@@ -1,0 +1,15 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate.py
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: make project
+      - run: xcodebuild -project OSWidgets.xcodeproj -scheme OSWidgets -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

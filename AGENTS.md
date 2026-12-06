@@ -10,6 +10,13 @@ Public repo of OS widgets: iOS (WidgetKit/SwiftUI) now, Linux later.
 - `linux/` reserved for the Linux widget runtime/conventions.
 - `project.yml` XcodeGen spec; the `.xcodeproj` is generated and gitignored.
 
+## Workflow (agents: use these automatically)
+Skills live in `.agents/skills/` (Claude reads them via the `.claude/skills` symlink; Codex reads `.agents/skills`).
+For any new widget or major change: `new-widget` (orchestrator) -> `widget-plan` -> `widget-build` -> `widget-review`.
+Claude Code additionally has hooks (`.claude/settings.json`) that block edits to generated files, auto-sync the bundle,
+and run `scripts/validate.py` before finishing, plus a `widget-reviewer` subagent. Other tools (Codex, humans) get the
+same checks via `make check`, the git pre-commit hook (`make setup`), and CI. Run `make check` before finishing.
+
 ## Add a widget (do this, don't hand-copy folders)
 1. `python3 scripts/widgets.py new <kebab-name> "<one-line description>"`
 2. Edit only `widgets/<name>/ios/<Pascal>Widget.swift` (+ `widget.yml` families, README).
