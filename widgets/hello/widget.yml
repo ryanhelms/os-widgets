@@ -1,0 +1,5 @@
+name: hello
+description: Hello widget showing the time
+platforms: [ios]        # add `linux` when a linux/ implementation exists
+families: [systemSmall] # systemSmall, systemMedium, systemLarge, accessoryCircular, ...
+status: draft           # draft | stable
