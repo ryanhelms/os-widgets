@@ -21,11 +21,11 @@ for d in sorted(p for p in w.WIDGETS.iterdir() if p.is_dir()):
         for key in ("name", "description", "platforms", "families", "status"):
             if not re.search(rf"^{key}:", t, re.M): bad(f"{n}: widget.yml missing '{key}'")
         if not re.search(r"^status:\s*(draft|stable)\b", t, re.M): bad(f"{n}: status must be draft|stable")
-        if re.search(r"^platforms:.*ios", t, re.M) and not list((d / "ios").glob("*Widget.swift")):
-            bad(f"{n}: platforms lists ios but ios/*Widget.swift is missing")
-    sw = d / "ios" / f"{w.pascal(n)}Widget.swift"
-    if (d / "ios").is_dir():
-        if not sw.exists(): bad(f"{n}: expected ios/{sw.name}")
+        if re.search(r"^platforms:.*macos", t, re.M) and not list((d / "macos").glob("*Widget.swift")):
+            bad(f"{n}: platforms lists macos but macos/*Widget.swift is missing")
+    sw = d / "macos" / f"{w.pascal(n)}Widget.swift"
+    if (d / "macos").is_dir():
+        if not sw.exists(): bad(f"{n}: expected macos/{sw.name}")
         elif f"struct {w.pascal(n)}Widget: Widget" not in sw.read_text(): bad(f"{n}: {sw.name} must declare struct {w.pascal(n)}Widget: Widget")
 
 expected = "\n".join(f"        {w.pascal(n)}Widget()" for n in w.names())

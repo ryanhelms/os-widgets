@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "WidgetShared",
-    platforms: [.iOS(.v17)],
+    platforms: [.macOS(.v14)],
     products: [.library(name: "WidgetShared", targets: ["WidgetShared"])],
     targets: [.target(name: "WidgetShared")]
 )

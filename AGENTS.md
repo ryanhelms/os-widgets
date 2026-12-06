@@ -1,12 +1,12 @@
 # os-widgets
 
-Public repo of OS widgets: iOS (WidgetKit/SwiftUI) now, Linux later.
+Public repo of OS widgets: macOS (WidgetKit/SwiftUI) now; iOS/Linux possibly later.
 
 ## Layout
-- `widgets/<kebab-name>/` one folder per widget: `widget.yml`, `README.md`, `ios/*.swift` (and later `linux/`).
-- `packages/WidgetShared/` Swift package for code shared across widgets (theme, helpers).
-- `apps/ios/` host app + widget extension. `Extension/WidgetBundle.swift` is GENERATED; never edit it.
-- `templates/ios/` scaffold copied by the new-widget script.
+- `widgets/<kebab-name>/` one folder per widget: `widget.yml`, `README.md`, `macos/*.swift` (and later `linux/`).
+- `packages/` Swift packages: `WidgetShared` (cross-widget theme/helpers), plus per-widget core packages (e.g. `AIAccountsCore`). Put models/views/logic there so `swift build` can type-check them without Xcode; keep the widget file a thin shell.
+- `apps/macos/` menu-bar host app + widget extension. `Extension/WidgetBundle.swift` is GENERATED; never edit it.
+- `templates/macos/` scaffold copied by the new-widget script.
 - `linux/` reserved for the Linux widget runtime/conventions.
 - `project.yml` XcodeGen spec; the `.xcodeproj` is generated and gitignored.
 
@@ -19,7 +19,7 @@ same checks via `make check`, the git pre-commit hook (`make setup`), and CI. Ru
 
 ## Add a widget (do this, don't hand-copy folders)
 1. `python3 scripts/widgets.py new <kebab-name> "<one-line description>"`
-2. Edit only `widgets/<name>/ios/<Pascal>Widget.swift` (+ `widget.yml` families, README).
+2. Edit only `widgets/<name>/macos/<Pascal>Widget.swift` (+ `widget.yml` families, README).
 3. `make project` then build the `OSWidgets` scheme (needs Xcode + `brew install xcodegen`).
 
 ## Rules

@@ -6,10 +6,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/validate.py
-  build-ios:
+  build-macos:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - run: swift test --package-path packages/AIAccountsCore
       - run: brew install xcodegen
       - run: make project
-      - run: xcodebuild -project OSWidgets.xcodeproj -scheme OSWidgets -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -project OSWidgets.xcodeproj -scheme OSWidgets -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build

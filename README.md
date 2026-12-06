@@ -1,6 +1,6 @@
 # os-widgets
 
-Home screen / desktop widgets for iOS (WidgetKit + SwiftUI), with Linux planned.
+Desktop widgets for macOS (WidgetKit + SwiftUI). iOS and Linux may follow.
 
 ```sh
 brew install xcodegen

@@ -1,35 +1,40 @@
 # XcodeGen spec. Generate the project with `make project` (the .xcodeproj is not committed).
+# One menu-bar host app embeds one widget extension that contains every widget.
 name: OSWidgets
 options:
   bundleIdPrefix: com.ryanhelms.oswidgets
-  deploymentTarget: { iOS: "17.0" }
+  deploymentTarget: { macOS: "14.0" }
 settings:
   base:
     SWIFT_VERSION: "5.9"
     DEVELOPMENT_TEAM: ""   # set locally; do not commit a real team ID
 packages:
   WidgetShared: { path: packages/WidgetShared }
+  AIAccountsCore: { path: packages/AIAccountsCore }
 targets:
   OSWidgets:
     type: application
-    platform: iOS
-    sources: [apps/ios/Host]
+    platform: macOS
+    sources: [apps/macos/Host]
     info:
-      path: apps/ios/Host/Info.plist
-      properties: { UILaunchScreen: {} }
+      path: apps/macos/Host/Info.plist
+      properties: { LSUIElement: true }   # menu-bar app, no Dock icon
     dependencies:
       - target: OSWidgetsExtension
   OSWidgetsExtension:
     type: app-extension
-    platform: iOS
+    platform: macOS
     sources:
-      - apps/ios/Extension
+      - apps/macos/Extension
       - path: widgets
-        includes: ["**/ios/**"]
+        includes: ["**/macos/**"]
     info:
-      path: apps/ios/Extension/Info.plist
+      path: apps/macos/Extension/Info.plist
       properties:
         CFBundleDisplayName: OS Widgets
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    entitlements:
+      path: apps/macos/Extension/Extension.entitlements
     dependencies:
       - package: WidgetShared
+      - package: AIAccountsCore

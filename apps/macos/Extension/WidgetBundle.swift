@@ -5,6 +5,6 @@ import WidgetKit
 @main
 struct OSWidgetsBundle: WidgetBundle {
     var body: some Widget {
-        HelloWidget()
+        AiAccountsWidget()
     }
 }

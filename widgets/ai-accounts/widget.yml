@@ -1,0 +1,5 @@
+name: ai-accounts
+description: Manage AI provider accounts: usage, limits, and the active account
+platforms: [macos]
+families: [systemSmall, systemMedium, systemLarge]
+status: draft           # draft | stable

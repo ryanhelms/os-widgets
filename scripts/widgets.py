@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Widget scaffolding. Usage:
   scripts/widgets.py new <kebab-name> "<description>"   create widgets/<name>/ from templates
-  scripts/widgets.py sync                                regenerate the iOS WidgetBundle
+  scripts/widgets.py sync                                regenerate the macOS WidgetBundle
   scripts/widgets.py list
 Names are kebab-case, e.g. battery-ring.
 """
@@ -10,14 +10,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIDGETS = ROOT / "widgets"
-TEMPLATE = ROOT / "templates" / "ios"
-BUNDLE = ROOT / "apps" / "ios" / "Extension" / "WidgetBundle.swift"
+TEMPLATE = ROOT / "templates" / "macos"
+BUNDLE = ROOT / "apps" / "macos" / "Extension" / "WidgetBundle.swift"
 
 
 def pascal(name): return "".join(p.capitalize() for p in name.split("-"))
 
 
-def names(): return sorted(p.name for p in WIDGETS.iterdir() if (p / "ios").is_dir())
+def names(): return sorted(p.name for p in WIDGETS.iterdir() if (p / "macos").is_dir())
 
 
 def sync():
